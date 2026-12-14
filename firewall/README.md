@@ -12,6 +12,59 @@ Scripts for firewall rules, access control, and router hardening.
 
 ---
 
+## `baseline.rsc` — Minimum Firewall Every Router Needs
+
+Sets up the essential firewall rules before the router goes online.
+Covers four areas: INPUT chain, FORWARD chain, NAT, and service hardening.
+
+> [!TIP]
+> Import this right after `lan-wan.rsc`. If you also use `port-knocking.rsc`, import baseline **first** so the established/related accept rules sit above the knock rules.
+
+```
+/import file-name=baseline.rsc
+```
+
+### What it configures
+
+**INPUT chain** (protects the router itself):
+
+| # | Rule | Why |
+|---|------|-----|
+| 1 | Accept established, related | Never cut an already-open session |
+| 2 | Drop invalid | Discard broken or malformed packets |
+| 3 | Accept ICMP (max 50/5 s) | Allow ping and traceroute, rate-limited |
+| 4 | Drop excess ICMP | Prevent ping flood |
+| 5 | Accept from LAN | Trust the local network |
+| 6 | Drop everything from WAN | Nothing from internet reaches the router |
+
+**FORWARD chain** (protects traffic routed through the router):
+
+| # | Rule | Why |
+|---|------|-----|
+| 1 | FastTrack established, related | Hardware offload for performance |
+| 2 | Accept established, related | Let open sessions keep flowing |
+| 3 | Drop invalid | Drop malformed forwarded packets |
+
+**NAT:** `srcnat masquerade` on `ether1` so LAN clients reach the internet.
+
+**Service hardening:**
+- Disables: `telnet`, `ftp`, `www`, `api`, `api-ssl`
+- Restricts SSH and Winbox to `192.168.0.0/16` (LAN only)
+- Disables neighbor discovery on WAN
+- Disables bandwidth test server
+
+---
+
+### Recommended import order
+
+```
+1. /import file-name=lan-wan.rsc       ← sets up LAN interface list
+2. /import file-name=baseline.rsc      ← applies firewall baseline
+3. /import file-name=port-knocking.rsc ← adds knock rules on top
+```
+
+---
+
 ## `port-knocking.rsc` — SSH / Winbox Port Knocking
 
 Closes **SSH (22)** and **Winbox (8291)** to everyone by default.
