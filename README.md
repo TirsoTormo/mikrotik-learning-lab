@@ -2,10 +2,10 @@
 <div align="center">
 
 ```
-╔╦╗  ┬┬┌─┬─┐┌─┐╔╦╗┬┬┌─
-║║║  │├┴┐├┬┘│ │ ║ │├┴┐
-╩ ╩  ┴┴ ┴┴└─└─┘ ╩ ┴┴ ┴
-  Learning Lab
+╔╦╗  ┬ ╦╔═ ┬─ ╔═╗ ╔╦╗ ┬ ╦╔═
+║║║  │ ╠╩╗ ├┤ ║ ║  ║  │ ╠╩╗
+╩ ╩  ┴ ╩╚═ ┴  ╚═╝  ╩  ┴ ╩╚═
+        RouterOS Learning Lab
 ```
 
 ![RouterOS](https://img.shields.io/badge/RouterOS-v7-cc0000?style=flat-square&logo=mikrotik&logoColor=white)
