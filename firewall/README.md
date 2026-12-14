@@ -12,6 +12,85 @@ Scripts for firewall rules, access control, and router hardening.
 
 ---
 
+## `auto-ban.rsc` — Auto-Ban Port Scanners and Brute Force
+
+Automatically bans any IP that port scans the router or tries to brute-force SSH or Winbox.
+Uses two detection techniques: **PSD** for scans, **stage address lists** for brute force.
+
+> [!WARNING]
+> Add your own IP to `ab-whitelist` before importing or you risk locking yourself out during testing.
+> ```
+> /ip firewall address-list add list=ab-whitelist address=YOUR.IP comment="my IP"
+> ```
+
+```
+/import file-name=auto-ban.rsc
+```
+
+---
+
+### How port scan detection works (PSD)
+
+RouterOS counts a *weight* for each new TCP connection from the same source:
+
+| Port range | Weight per port hit |
+|------------|-------------------|
+| 0 – 1023 (low ports) | 3 |
+| 1024 – 65535 (high ports) | 1 |
+
+When the total weight reaches **21 within 3 seconds**, the IP is banned.
+This means: hitting **7 low ports** OR **21 high ports** OR any mix that adds up to 21 triggers the ban.
+
+A legitimate user never does this. A port scanner always does.
+
+---
+
+### How brute-force detection works (stage lists)
+
+The stage technique tracks how many times an IP has attempted a connection within a time window, using address lists as counters:
+
+```
+Attempt 1  →  added to ab-ssh-stage1  (1-minute clock starts)
+Attempt 2  →  already in stage1 → added to ab-ssh-stage2
+Attempt 3  →  already in stage2 → added to ab-banned (1-day ban)
+```
+
+Same logic applies to Winbox on port 8291.
+The `add-src-to-address-list` action is non-terminal — the packet keeps moving through the chain, so all three stage rules can fire in sequence for the same packet.
+
+---
+
+### Useful commands
+
+```
+# See all currently banned IPs
+/ip firewall address-list print where list=ab-banned
+
+# Unban a specific IP
+/ip firewall address-list remove [find list=ab-banned address=1.2.3.4]
+
+# Add a trusted IP to the whitelist permanently
+/ip firewall address-list add list=ab-whitelist address=1.2.3.4 comment="home"
+
+# Watch bans happen in real time
+/log print follow where message~"AB-"
+
+# See how many IPs are currently banned
+:put [:len [/ip firewall address-list find list=ab-banned]]
+```
+
+---
+
+### Settings (edit at the top of the file before importing)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ABBanTime` | `1d` | How long a banned IP stays in the list |
+| `ABStageTime` | `1m` | Time window for counting brute-force attempts |
+| `ABScanPSD` | `21` | PSD weight threshold to trigger a scan ban |
+
+---
+
 ## `baseline.rsc` — Minimum Firewall Every Router Needs
 
 Sets up the essential firewall rules before the router goes online.

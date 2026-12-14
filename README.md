@@ -12,7 +12,7 @@
 ```
 
 ![RouterOS](https://img.shields.io/badge/RouterOS-v7-cc0000?style=flat-square&logo=mikrotik&logoColor=white)
-![Scripts](https://img.shields.io/badge/scripts-3-0075be?style=flat-square)
+![Scripts](https://img.shields.io/badge/scripts-4-0075be?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 Personal collection of RouterOS scripts built while learning MikroTik.
@@ -28,6 +28,7 @@ Every script is **idempotent** — safe to import multiple times.
 |--------|--------|--------------|
 | `lan-wan.rsc` | [`networking/`](networking/) | Bootstraps a router with LAN, DHCP, NAT and DNS |
 | `baseline.rsc` | [`firewall/`](firewall/) | Minimum firewall every router needs (INPUT, FORWARD, hardening) |
+| `auto-ban.rsc` | [`firewall/`](firewall/) | Auto-bans port scanners (PSD) and SSH/Winbox brute force |
 | `port-knocking.rsc` | [`firewall/`](firewall/) | Hides SSH & Winbox behind a 3-port knock sequence |
 
 ---
