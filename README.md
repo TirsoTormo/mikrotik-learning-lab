@@ -8,15 +8,15 @@
 ██║╚██╔╝██║ ██║██╔═██╗ ██╔══██╗██║   ██║   ██║   ██║██╔═██╗ 
 ██║ ╚═╝ ██║ ██║██║  ██╗██║  ██║╚██████╔╝   ██║   ██║██║  ██╗
 ╚═╝     ╚═╝ ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚═╝╚═╝  ╚═╝
-              RouterOS Learning Lab
+              Networking Lab
 ```
 
 ![RouterOS](https://img.shields.io/badge/RouterOS-v7-cc0000?style=flat-square&logo=mikrotik&logoColor=white)
-![Scripts](https://img.shields.io/badge/scripts-7-0075be?style=flat-square)
+![Scripts](https://img.shields.io/badge/scripts-10-0075be?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
-Personal collection of RouterOS scripts built while learning MikroTik.
-Every script is **idempotent** — safe to import multiple times.
+Personal collection of code and scripts I write while learning networking: **MikroTik RouterOS** and **Linux**.
+Includes firewall tables for **SNAT** and **DNAT** on both. Scripts are idempotent where possible.
 
 </div>
 
@@ -26,30 +26,30 @@ Every script is **idempotent** — safe to import multiple times.
 
 | Script | Folder | What it does |
 |--------|--------|--------------|
-| `lan-wan.rsc` | [`networking/`](networking/) | Bootstraps a router with LAN, DHCP, NAT and DNS |
-| `static-leases.rsc` | [`networking/`](networking/) | Assigns fixed IPs to devices by MAC address |
-| `dns-block.rsc` | [`networking/`](networking/) | Blocks ads and tracking domains at DNS level |
-| `ddns-update.rsc` | [`networking/`](networking/) | Updates DuckDNS when the WAN IP changes |
-| `baseline.rsc` | [`firewall/`](firewall/) | Minimum firewall every router needs (INPUT, FORWARD, hardening) |
-| `auto-ban.rsc` | [`firewall/`](firewall/) | Auto-bans port scanners (PSD) and SSH/Winbox brute force |
-| `port-knocking.rsc` | [`firewall/`](firewall/) | Hides SSH & Winbox behind a 3-port knock sequence |
+| `lan-wan.rsc` | [`mikrotik/networking/`](mikrotik/networking/) | Bootstraps a router with LAN, DHCP, NAT and DNS |
+| `static-leases.rsc` | [`mikrotik/networking/`](mikrotik/networking/) | Assigns fixed IPs to devices by MAC address |
+| `dns-block.rsc` | [`mikrotik/networking/`](mikrotik/networking/) | Blocks ads and tracking domains at DNS level |
+| `ddns-update.rsc` | [`mikrotik/networking/`](mikrotik/networking/) | Updates DuckDNS when the WAN IP changes |
+| `baseline.rsc` | [`mikrotik/firewall/`](mikrotik/firewall/) | Minimum firewall every router needs |
+| `auto-ban.rsc` | [`mikrotik/firewall/`](mikrotik/firewall/) | Auto-bans port scanners and brute force |
+| `port-knocking.rsc` | [`mikrotik/firewall/`](mikrotik/firewall/) | Hides SSH & Winbox behind a knock sequence |
+| `nat.rsc` | [`mikrotik/firewall/`](mikrotik/firewall/) | SNAT + DNAT (port forwarding) on RouterOS |
+| `nat.nft` | [`linux/firewall/`](linux/firewall/) | SNAT + DNAT with nftables |
+| `nat-iptables.sh` | [`linux/firewall/`](linux/firewall/) | SNAT + DNAT with iptables |
 
 ---
 
 ## Folder structure
 
 ```
-mikrotik-learning-lab/
-├── firewall/
-│   ├── port-knocking.rsc
-│   └── README.md
-├── networking/
-│   ├── lan-wan.rsc
-│   └── README.md
-├── .claude/
-│   └── skills/
-│       └── mikrotik.md      ← Claude Code skill (RouterOS scripting)
-└── mikrotik-scripts.skill   ← installable skill package
+networking-lab/
+├── mikrotik/
+│   ├── firewall/
+│   ├── networking/
+│   └── mikrotik-scripts.skill   ← installable skill package
+├── linux/
+│   └── firewall/                ← nftables / iptables NAT
+└── .claude/skills/mikrotik.md   ← Claude Code skill (RouterOS)
 ```
 
 ---
@@ -60,7 +60,7 @@ The `.claude/skills/mikrotik.md` file is a **Claude Code skill** that gives Clau
 
 To install the packaged version:
 ```
-claude plugin install mikrotik-scripts.skill
+claude plugin install mikrotik/mikrotik-scripts.skill
 ```
 
 ---
