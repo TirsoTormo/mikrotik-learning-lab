@@ -1,9 +1,9 @@
 #!/usr/sbin/nft -f
 # ============================================================
 # NAT (SNAT + DNAT) — Linux nftables
-# Uso:  sudo nft -f nat.nft
-# Activa antes:  sudo sysctl -w net.ipv4.ip_forward=1
-# Seguro de reaplicar: borra y recrea la tabla propia.
+# Usage: sudo nft -f nat.nft
+# Enable first: sudo sysctl -w net.ipv4.ip_forward=1
+# Safe to re-apply: deletes and recreates its own table.
 # ============================================================
 
 define WAN = eth0
@@ -19,17 +19,17 @@ table ip lab_nat {
         # DNAT: web -> 192.168.88.10
         iifname $WAN tcp dport { 80, 443 } dnat to 192.168.88.10
 
-        # DNAT: SSH externo 2222 -> 192.168.88.20:22
+        # DNAT: external SSH 2222 -> 192.168.88.20:22
         iifname $WAN tcp dport 2222 dnat to 192.168.88.20:22
     }
 
     chain postrouting {
         type nat hook postrouting priority srcnat; policy accept;
 
-        # SNAT: IP publica dinamica
+        # SNAT: dynamic public IP
         oifname $WAN ip saddr $LAN_NET masquerade
 
-        # SNAT: IP publica fija (alternativa)
+        # SNAT: static public IP (alternative)
         # oifname $WAN ip saddr $LAN_NET snat to 203.0.113.10
     }
 }

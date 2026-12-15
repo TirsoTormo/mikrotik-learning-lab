@@ -67,5 +67,5 @@ claude plugin install mikrotik/mikrotik-scripts.skill
 ## Notes
 
 - Scripts target **RouterOS v7**. Notes for v6 differences are inline where relevant.
-- Inline comments are in Spanish; all documentation here is in English.
+- Everything in this repo (comments, docs, skills) is written in English.
 - More scripts will be added as new topics are learned.

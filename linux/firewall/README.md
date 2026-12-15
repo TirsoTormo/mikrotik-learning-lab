@@ -1,27 +1,27 @@
-# Linux — Firewall NAT (SNAT / DNAT) con nftables
+# Linux — Firewall NAT (SNAT / DNAT) with nftables
 
-| Fichero | Qué hace |
-|---------|----------|
+| File | What it does |
+|------|--------------|
 | `nat.nft` | SNAT (masquerade) + DNAT (port forwarding) |
 
-## Tabla de conceptos
+## Concepts
 
-| Tipo | Cambia | Cuándo | Cadena nftables | Acción |
-|------|--------|--------|-----------------|--------|
-| SNAT | IP **origen** | Salida a internet | `postrouting` (`priority srcnat`) | `masquerade` / `snat to` |
-| DNAT | IP/puerto **destino** | Publicar un servicio interno | `prerouting` (`priority dstnat`) | `dnat to` |
+| Type | Changes | When | nftables chain | Action |
+|------|---------|------|----------------|--------|
+| SNAT | **Source** IP | Going out to the internet | `postrouting` (`priority srcnat`) | `masquerade` / `snat to` |
+| DNAT | **Destination** IP/port | Publishing an internal service | `prerouting` (`priority dstnat`) | `dnat to` |
 
-## Reglas de ejemplo
+## Example rules
 
-| Regla | Entrada | Destino |
-|-------|---------|---------|
+| Rule | Incoming | Destination |
+|------|----------|-------------|
 | Web | WAN tcp 80,443 | 192.168.88.10 |
 | SSH | WAN tcp 2222 | 192.168.88.20:22 |
-| Salida | LAN 192.168.88.0/24 | masquerade por `eth0` |
+| Outbound | LAN 192.168.88.0/24 | masquerade through `eth0` |
 
-Edita `WAN`, `LAN_NET` y las IPs al principio del fichero.
+Edit `WAN`, `LAN_NET` and the IPs at the top of the file.
 
-## Uso
+## Usage
 
 ```bash
 sudo sysctl -w net.ipv4.ip_forward=1
@@ -29,4 +29,4 @@ sudo nft -f nat.nft
 sudo nft list table ip lab_nat
 ```
 
-Si tu cadena `forward` filtra, permite lo redirigido con `ct status dnat accept`.
+If your `forward` chain filters traffic, allow redirected connections with `ct status dnat accept`.
