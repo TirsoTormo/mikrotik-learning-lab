@@ -12,7 +12,7 @@
 ```
 
 ![RouterOS](https://img.shields.io/badge/RouterOS-v7-cc0000?style=flat-square&logo=mikrotik&logoColor=white)
-![Scripts](https://img.shields.io/badge/scripts-10-0075be?style=flat-square)
+![Scripts](https://img.shields.io/badge/scripts-9-0075be?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
 Personal collection of code and scripts I write while learning networking: **MikroTik RouterOS** and **Linux**.
@@ -35,7 +35,6 @@ Includes firewall tables for **SNAT** and **DNAT** on both. Scripts are idempote
 | `port-knocking.rsc` | [`mikrotik/firewall/`](mikrotik/firewall/) | Hides SSH & Winbox behind a knock sequence |
 | `nat.rsc` | [`mikrotik/firewall/`](mikrotik/firewall/) | SNAT + DNAT (port forwarding) on RouterOS |
 | `nat.nft` | [`linux/firewall/`](linux/firewall/) | SNAT + DNAT with nftables |
-| `nat-iptables.sh` | [`linux/firewall/`](linux/firewall/) | SNAT + DNAT with iptables |
 
 ---
 
@@ -48,7 +47,7 @@ networking-lab/
 │   ├── networking/
 │   └── mikrotik-scripts.skill   ← installable skill package
 ├── linux/
-│   └── firewall/                ← nftables / iptables NAT
+│   └── firewall/                ← nftables NAT
 └── .claude/skills/mikrotik.md   ← Claude Code skill (RouterOS)
 ```
 
