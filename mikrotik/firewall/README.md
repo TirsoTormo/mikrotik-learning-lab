@@ -246,3 +246,15 @@ foreach ($p in 7412,23891,51037) {
 - The script is **idempotent**: re-importing it removes the previous installation first, then rebuilds cleanly.
 - Knocking is required from LAN too by default. To skip LAN, add an `accept` rule for your local subnet on the management ports before the PK rules.
 - Port knocking adds a layer of obscurity — it does **not** replace strong passwords, SSH keys, or disabling unused services (`/ip service`).
+
+---
+
+## `nat.rsc` — SNAT and DNAT
+
+| Type | Chain | Action | Example |
+|------|-------|--------|---------|
+| SNAT | `srcnat` | `masquerade` / `src-nat` | LAN → internet through the WAN IP |
+| DNAT | `dstnat` | `dst-nat` | WAN 80,443 → 192.168.88.10 |
+| DNAT | `dstnat` | `dst-nat` + `to-ports` | WAN 2222 → 192.168.88.20:22 |
+
+Edit `WanIf` and the IPs at the top, then `/import file-name=nat.rsc`. Rules are tagged `NT-` so it is safe to re-import. Linux equivalent: [`linux/firewall/`](../../linux/firewall/).

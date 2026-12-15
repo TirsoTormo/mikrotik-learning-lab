@@ -1,177 +1,175 @@
 ---
 name: mikrotik-scripts
-description: Crea, revisa o corrige scripts para RouterOS (MikroTik) — desde una sola regla de firewall o un comando suelto hasta scripts completos de automatización, backups, VPN, QoS/colas, VLANs, DHCP o monitoreo. Usa esta skill SIEMPRE que el usuario mencione MikroTik, RouterOS, Winbox, RouterBOARD, CHR, CAPsMAN, hAP/CCR/hEX u otro modelo MikroTik, archivos .rsc, reglas de firewall/mangle/NAT, colas (queue simple/tree/PCQ/CAKE), WireGuard/IPsec/L2TP/SSTP/VPN, VLANs, DHCP server, scheduler/cron de RouterOS, o backups/monitoreo automatizado de un router — incluso si no piden explícitamente un "script" o usan lenguaje coloquial ("hazme una regla para bloquear tal IP", "automatiza el backup del router", "configura una VLAN en el mikrotik").
+description: Create, review or fix scripts for RouterOS (MikroTik) — from a single firewall rule or a loose command to complete automation scripts, backups, VPN, QoS/queues, VLANs, DHCP or monitoring. ALWAYS use this skill when the user mentions MikroTik, RouterOS, Winbox, RouterBOARD, CHR, CAPsMAN, hAP/CCR/hEX or another MikroTik model, .rsc files, firewall/mangle/NAT rules, queues (simple/tree/PCQ/CAKE), WireGuard/IPsec/L2TP/SSTP/VPN, VLANs, DHCP server, RouterOS scheduler/cron, or automated router backups/monitoring — even if they don't explicitly ask for a "script" or use casual language ("make me a rule to block this IP", "automate the router backup", "set up a VLAN on the mikrotik").
 ---
 
-# Creación de scripts para MikroTik RouterOS
+# Creating MikroTik RouterOS scripts
 
-## Qué cubre esta skill
+## What this skill covers
 
-Generar y depurar código en el lenguaje de scripting nativo de RouterOS (el
-que se pega en Winbox → New Terminal, en un archivo `.rsc`, o en
-`/system script`). Cubre cualquier área: firewall/seguridad, VPN, colas/QoS,
-redes (VLANs, DHCP, routing básico) y automatización/monitoreo — desde un
-comando de una línea hasta scripts de producción con manejo de errores,
-logging y notificaciones.
+Generating and debugging code in RouterOS's native scripting language (the
+one you paste into Winbox → New Terminal, into an `.rsc` file, or into
+`/system script`). It covers any area: firewall/security, VPN, queues/QoS,
+networking (VLANs, DHCP, basic routing) and automation/monitoring — from a
+one-line command to production scripts with error handling, logging and
+notifications.
 
-No hay forma de ejecutar RouterOS en este entorno (no hay emulador ni
-acceso a un router real), así que cada script se valida por revisión
-cuidadosa contra la sintaxis real, nunca por prueba y error. Cuando algo
-dependa del hardware o de paquetes instalados en el equipo del usuario,
-dilo explícitamente en vez de asumir.
+There is no way to run RouterOS in this environment (no emulator and no
+access to a real router), so every script is validated by careful review
+against the real syntax, never by trial and error. When something depends
+on the hardware or on packages installed on the user's device, say so
+explicitly instead of assuming.
 
-## Paso 0: identificar la versión de RouterOS
+## Step 0: identify the RouterOS version
 
-La sintaxis y las funciones disponibles cambian bastante entre v6 y v7
-(ver `references/language-and-versions.md` para la tabla completa). Antes
-de escribir nada:
+Syntax and available features change quite a bit between v6 and v7 (see
+`references/language-and-versions.md` for the full table). Before writing
+anything:
 
-- Si el usuario ya dijo la versión (o se infiere del contexto: modelo de
-  router reciente, menciona WireGuard, contenedores, CAPsMAN v2, etc.),
-  úsala sin preguntar.
-- Si no hay ninguna pista y el script es sencillo y sintácticamente igual
-  en ambas versiones (la mayoría de scripting básico: variables, `:if`,
-  `:foreach`, firewall filter/nat/mangle clásico), simplemente adviértelo
-  en una línea ("esto funciona igual en v6 y v7") y sigue adelante — no
-  hace falta preguntar para todo.
-- Si la tarea toca algo que **difiere de forma real** entre versiones
-  (WireGuard, contenedores, BGP/OSPF, wireless/CAPsMAN, colas CAKE/PCQ,
-  User Manager), pregunta la versión o entrega ambas variantes si es corto
-  hacerlo.
-- Por defecto, si de verdad no hay forma de saberlo, escribe para **v7**
-  (rama activa desde 2026; v6 solo recibe parches de seguridad) y anota
-  qué cambiaría en v6.
+- If the user already stated the version (or it can be inferred from
+  context: recent router model, mentions WireGuard, containers, CAPsMAN
+  v2, etc.), use it without asking.
+- If there is no hint and the script is simple and syntactically identical
+  in both versions (most basic scripting: variables, `:if`, `:foreach`,
+  classic firewall filter/nat/mangle), just note it in one line ("this
+  works the same on v6 and v7") and carry on — there is no need to ask
+  about everything.
+- If the task touches something that **really differs** between versions
+  (WireGuard, containers, BGP/OSPF, wireless/CAPsMAN, CAKE/PCQ queues,
+  User Manager), ask for the version or deliver both variants if that is
+  short to do.
+- By default, if there is truly no way to know, write for **v7** (the
+  active branch since 2026; v6 only gets security patches) and note what
+  would change in v6.
 
-## El lenguaje de scripting de RouterOS (referencia rápida)
+## The RouterOS scripting language (quick reference)
 
-Lee `references/language-and-versions.md` para la guía completa de
-sintaxis (variables, tipos, control de flujo, funciones, manejo de
-errores, arrays/diccionarios, trampas comunes) — es la base para
-cualquier script, sin importar el dominio. Consúltala siempre que:
+Read `references/language-and-versions.md` for the full syntax guide
+(variables, types, control flow, functions, error handling,
+arrays/dictionaries, common pitfalls) — it is the foundation for any
+script, whatever the domain. Always consult it when:
 
-- el script use `:local`/`:global`, bucles, condicionales o funciones
-  (`:global Nombre do={...}`),
-  y quieras evitar errores de sintaxis silenciosos (RouterOS es estricto
-  con variables no declaradas, paréntesis en divisiones, nombres
-  reservados, etc.);
-- el usuario pida algo que dependa de la versión (ver tabla de
-  diferencias v6/v7 en ese archivo).
+- the script uses `:local`/`:global`, loops, conditionals or functions
+  (`:global Name do={...}`),
+  and you want to avoid silent syntax errors (RouterOS is strict about
+  undeclared variables, parentheses in divisions, reserved names, etc.);
+- the user asks for something that depends on the version (see the v6/v7
+  differences table in that file).
 
-## Referencias por dominio
+## References by domain
 
-Cada archivo cubre patrones probados y sintaxis real para esa área. Ábrelos
-según lo que pida la tarea — no hace falta leerlos todos para un script
-simple de una línea:
+Each file covers proven patterns and real syntax for that area. Open them
+according to what the task asks — there is no need to read them all for a
+simple one-line script:
 
-| Archivo | Cuándo leerlo |
+| File | When to read it |
 |---|---|
-| `references/language-and-versions.md` | Casi siempre — sintaxis base y diferencias v6/v7 |
-| `references/firewall-security.md` | Reglas de filter/nat/mangle/raw, address-lists, FastTrack, endurecimiento de acceso remoto |
-| `references/vpn.md` | WireGuard, IPsec, L2TP/IPsec, SSTP, OpenVPN, comparación y cuándo usar cada uno |
-| `references/qos-queues.md` | Simple queue, queue tree, PCQ, CAKE, marcado con mangle |
-| `references/networking-vlan-dhcp.md` | VLANs en bridge, DHCP server/pools, routing básico |
-| `references/wireless-capsman.md` | AP wifi simple (menú legacy o nuevo según hardware), redes de invitados, CAPsMAN para varios APs |
-| `references/hotspot-captive-portal.md` | Portal cautivo, walled garden, perfiles de usuario, RADIUS |
-| `references/automation-monitoring.md` | Backups, monitoreo, notificaciones, scheduler, buenas prácticas de scripts de producción — con `eworm-de/routeros-scripts` como referencia principal |
+| `references/language-and-versions.md` | Almost always — base syntax and v6/v7 differences |
+| `references/firewall-security.md` | Filter/nat/mangle/raw rules, address lists, FastTrack, remote-access hardening |
+| `references/vpn.md` | WireGuard, IPsec, L2TP/IPsec, SSTP, OpenVPN, comparison and when to use each |
+| `references/qos-queues.md` | Simple queue, queue tree, PCQ, CAKE, marking with mangle |
+| `references/networking-vlan-dhcp.md` | VLANs on a bridge, DHCP server/pools, basic routing |
+| `references/wireless-capsman.md` | Simple wifi AP (legacy or new menu depending on hardware), guest networks, CAPsMAN for several APs |
+| `references/hotspot-captive-portal.md` | Captive portal, walled garden, user profiles, RADIUS |
+| `references/automation-monitoring.md` | Backups, monitoring, notifications, scheduler, production script best practices — with `eworm-de/routeros-scripts` as the main reference |
 
-## Cuando el usuario trae un script que ya tiene y no funciona
+## When the user brings an existing script that doesn't work
 
-No todo pedido es "crear desde cero" — a veces pegan algo que ya
-escribieron (o bajaron de un foro) y piden arreglarlo. En ese caso:
+Not every request is "create from scratch" — sometimes they paste
+something they already wrote (or downloaded from a forum) and ask to fix
+it. In that case:
 
-1. Lee el script completo antes de tocar nada; no asumas que el problema
-   está donde el usuario cree que está.
-2. Los errores de compilación de RouterOS suelen ser específicos
-   (variable no declarada, paréntesis faltante, nombre reservado — ver
-   "Trampas comunes" en `references/language-and-versions.md`); si el
-   usuario pegó el mensaje de error exacto, úsalo para ir directo a la
-   línea, no revises todo el script línea por línea sin necesidad.
-3. Si el script nunca lanza error pero "no hace nada", sospecha primero
-   de: orden de reglas de firewall (una regla anterior ya aceptó/descartó
-   el paquete), FastTrack activo saltándose firewall/queues, o una
-   variable `:global` usada dentro de una función sin redeclararla ahí
-   (ver el mismo archivo de referencia).
-4. Corrige el mínimo necesario y explica qué cambiaste y por qué en una
-   o dos líneas — no reescribas el estilo completo del usuario si no lo
-   pidió.
+1. Read the whole script before touching anything; don't assume the
+   problem is where the user thinks it is.
+2. RouterOS compile errors are usually specific (undeclared variable,
+   missing parenthesis, reserved name — see "Common pitfalls" in
+   `references/language-and-versions.md`); if the user pasted the exact
+   error message, use it to go straight to the line instead of reviewing
+   the whole script line by line unnecessarily.
+3. If the script never throws an error but "does nothing", suspect first:
+   firewall rule order (an earlier rule already accepted/dropped the
+   packet), FastTrack active and bypassing firewall/queues, or a
+   `:global` variable used inside a function without redeclaring it there
+   (see the same reference file).
+4. Fix the minimum necessary and explain what you changed and why in a
+   line or two — don't rewrite the user's whole style if they didn't ask.
 
-## Convenciones de escritura
+## Writing conventions
 
-Independientemente del tamaño del script:
+Regardless of script size:
 
-- **Comentarios mínimos y útiles.** El usuario pidió scripts limpios,
-  listos para pegar — no anotes línea por línea. Un comentario por bloque
-  lógico (qué hace y por qué) es suficiente; evita explicar lo obvio
-  (`# suma uno` sobre `:set x ($x+1)`).
-- **Nombres de variables descriptivos**, en el mismo estilo que usa
-  RouterOS en su propia documentación y en el ecosistema de scripts real
-  (PascalCase para variables globales tipo `$ScriptName`, `$Identity` es
-  común y ayuda a distinguirlas de las propiedades nativas).
-- **Envuelve en `:onerror` o `:do {} on-error={}`** cualquier acción que
-  pueda fallar en producción (fetch a una URL, parseo de datos externos,
-  cambios de configuración que dependan de que algo ya exista). Un script
-  de una sola regla de firewall no lo necesita; un script programado que
-  toca red o hace fetch, sí.
-- **Nunca generes un bucle sin condición de salida clara** ni acciones que
-  puedan sobrecargar el equipo (por ejemplo, `:while (true)` sin `:delay`
-  dentro de un script disparado por scheduler).
-- Si el script cambia firewall, NAT o el acceso remoto (Winbox/SSH/API) en
-  un router al que el usuario se conecta remotamente, dilo: un error ahí
-  puede dejarlos fuera. Sugiere probar primero con una regla que expire
-  (`/system scheduler` con revert, o probar en un CHR/lab) cuando el
-  cambio sea arriesgado — sin ser pesado al respecto en cada script trivial.
+- **Minimal, useful comments.** The user asked for clean, paste-ready
+  scripts — don't annotate line by line. One comment per logical block
+  (what it does and why) is enough; avoid explaining the obvious
+  (`# add one` above `:set x ($x+1)`).
+- **Descriptive variable names**, in the same style RouterOS uses in its
+  own documentation and in the real script ecosystem (PascalCase for
+  global variables such as `$ScriptName`; `$Identity` is common and helps
+  tell them apart from native properties).
+- **Wrap in `:onerror` or `:do {} on-error={}`** any action that can fail
+  in production (fetching a URL, parsing external data, configuration
+  changes that depend on something already existing). A single-firewall-rule
+  script doesn't need it; a scheduled script that touches the network or
+  does a fetch does.
+- **Never generate a loop without a clear exit condition**, nor actions
+  that could overload the device (for example, `:while (true)` without a
+  `:delay` inside a scheduler-triggered script).
+- If the script changes firewall, NAT or remote access (Winbox/SSH/API) on
+  a router the user connects to remotely, say so: a mistake there can lock
+  them out. Suggest testing first with a rule that expires (`/system
+  scheduler` with revert, or testing on a CHR/lab) when the change is
+  risky — without being heavy-handed about it on every trivial script.
 
-## Formato de entrega
+## Delivery format
 
-El usuario prefiere **scripts limpios listos para pegar**: por defecto
-entrega el código en un bloque de código (` ``` `) dentro del chat, en el
-formato exacto que se pega en Winbox → New Terminal o en el editor de
-`/system script`. No lo conviertas en archivo descargable a menos que:
+The user prefers **clean, paste-ready scripts**: by default deliver the
+code in a code block (` ``` `) in the chat, in the exact format you paste
+into Winbox → New Terminal or into the `/system script` editor. Don't turn
+it into a downloadable file unless:
 
-- el usuario pida explícitamente guardarlo/descargarlo,
-- sea un conjunto de varios scripts relacionados (por ejemplo, un
-  `global-functions` con módulos), o
-- sea muy largo (varios cientos de líneas) y un archivo `.rsc` facilite
-  importarlo directo con `/import file=nombre.rsc`.
+- the user explicitly asks to save/download it,
+- it is a set of several related scripts (for example, a
+  `global-functions` with modules), or
+- it is very long (several hundred lines) and an `.rsc` file makes it
+  easier to import directly with `/import file=name.rsc`.
 
-Cuando entregues varias variantes (p. ej. v6 y v7, o "básico" vs
-"con manejo de errores"), sepáralas con encabezados cortos, no las mezcles
-en un solo bloque.
+When you deliver several variants (e.g. v6 and v7, or "basic" vs "with
+error handling"), separate them with short headings; don't mix them in a
+single block.
 
-## Antes de entregar: autorevisión rápida
+## Before delivering: quick self-review
 
-Como no hay forma de ejecutar el script para comprobarlo, esta skill
-incluye `scripts/check_routeros_syntax.py`: un verificador estático (no
-un compilador, no otra IA — un chequeo mecánico) que detecta llaves/
-paréntesis desbalanceados, variables usadas sin declarar en todo el
-archivo, bucles `:while` sin `:delay`, y falta de `:convert to=url` al
-armar una petición HTTP. Si tienes acceso a una terminal (`bash_tool`),
-**córrelo sobre cualquier script de más de unas pocas líneas** antes de
-presentarlo:
+Since there is no way to run the script to check it, this skill includes
+`scripts/check_routeros_syntax.py`: a static checker (not a compiler, not
+another AI — a mechanical check) that detects unbalanced braces/
+parentheses, variables used without being declared anywhere in the file,
+`:while` loops without `:delay`, and missing `:convert to=url` when
+building an HTTP request. If you have access to a terminal (`bash_tool`),
+**run it on any script longer than a few lines** before presenting it:
 
 ```
-python3 scripts/check_routeros_syntax.py archivo.rsc
+python3 scripts/check_routeros_syntax.py file.rsc
 ```
 
-Los "ERRORES" que reporta son de alta confianza (corrígelos siempre); los
-"AVISOS" pueden ser falsos positivos (por ejemplo, una variable que en
-realidad viene de un contexto externo como un DHCP lease-script) — revísalos
-con criterio, no los ignores ni los trates como errores ciegamente. Si no
-tienes `bash_tool` disponible, haz el mismo repaso a ojo:
+The "ERRORS" it reports are high confidence (always fix them); the
+"WARNINGS" may be false positives (for example, a variable that actually
+comes from an external context such as a DHCP lease-script) — review them
+with judgment, neither ignoring them nor treating them blindly as errors.
+If you don't have `bash_tool` available, do the same review by eye:
 
-- ¿Toda variable se declaró con `:local`/`:global` antes de usarse?
-- ¿Alguna función (`:global Nombre do={}`) usa una variable global externa
-  sin redeclararla dentro del bloque?
-- Si hay reglas de firewall nuevas, ¿el orden tiene sentido (no quedan
-  detrás de un `accept`/`drop` general que ya las vuelve inútiles)?
-- Si el script arma una URL o `http-data` con texto variable, ¿usé
+- Was every variable declared with `:local`/`:global` before being used?
+- Does any function (`:global Name do={}`) use an external global
+  variable without redeclaring it inside the block?
+- If there are new firewall rules, does the order make sense (they don't
+  end up behind a general `accept`/`drop` that makes them useless)?
+- If the script builds a URL or `http-data` with variable text, did I use
   `:convert to=url`?
-- Si es un script programado (scheduler), ¿tiene manejo de errores y
-  ninguna espera activa sin `:delay`?
+- If it is a scheduled script (scheduler), does it have error handling and
+  no busy wait without `:delay`?
 
-## Después de entregar el script
+## After delivering the script
 
-Cierra con una línea (no un párrafo) señalando cualquier supuesto que
-hiciste (interfaz `ether1`, rango de IP de ejemplo, etc.) para que el
-usuario lo ajuste a su topología real — eso evita que copien y peguen algo
-con datos de ejemplo sin darse cuenta.
+Close with one line (not a paragraph) pointing out any assumption you made
+(`ether1` interface, example IP range, etc.) so the user can adjust it to
+their real topology — that keeps them from copying and pasting something
+with sample data without realizing it.
