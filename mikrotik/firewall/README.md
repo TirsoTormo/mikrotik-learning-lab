@@ -254,7 +254,7 @@ foreach ($p in 7412,23891,51037) {
 | Type | Chain | Action | Example |
 |------|-------|--------|---------|
 | SNAT | `srcnat` | `masquerade` / `src-nat` | LAN → internet through the WAN IP |
-| DNAT | `dstnat` | `dst-nat` | WAN 80,443 → 192.168.88.10 |
-| DNAT | `dstnat` | `dst-nat` + `to-ports` | WAN 2222 → 192.168.88.20:22 |
+| DNAT | `dstnat` | `dst-nat` | WAN 80,443 → 192.168.10.10 |
+| DNAT | `dstnat` | `dst-nat` + `to-ports` | WAN 2222 → 192.168.10.20:22 |
 
-Edit `WanIf` and the IPs at the top, then `/import file-name=nat.rsc`. Rules are tagged `NT-` so it is safe to re-import. Linux equivalent: [`linux/firewall/`](../../linux/firewall/).
+Edit the variables at the top (interface, LAN and servers), then `/import file-name=nat.rsc`. Rules are tagged `NT-` so it is safe to re-import. Linux equivalent: [`linux/firewall/`](../../linux/firewall/).
